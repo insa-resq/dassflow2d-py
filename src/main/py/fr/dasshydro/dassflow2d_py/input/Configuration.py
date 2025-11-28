@@ -20,6 +20,7 @@ SIMULATION_TIME = 'simulation-time'
 DELTA_TO_WRITE = 'delta-to-write'
 IS_DELTA_ADAPTIVE = 'is-delta-adaptive'
 DEFAULT_DELTA = 'default-delta'
+GRAVITATIONAL_CONSTANT = 'gravitational-constant'
 CONFIG_FILE = 'config_file'
 
 class Configuration:
@@ -44,7 +45,8 @@ class Configuration:
         SIMULATION_TIME: '10000.0',
         DELTA_TO_WRITE: '100.0',
         IS_DELTA_ADAPTIVE: 'False',
-        DEFAULT_DELTA: '0.01'
+        DEFAULT_DELTA: '0.01',
+        GRAVITATIONAL_CONSTANT: '6.674e-11'
     }
 
     def __init__(self, source):
@@ -132,6 +134,10 @@ class Configuration:
         if DEFAULT_DELTA in values:
             self.values[DEFAULT_DELTA] = float(values[DEFAULT_DELTA])
             self.sources[DEFAULT_DELTA] = source
+        
+        if GRAVITATIONAL_CONSTANT in values:
+            self.values[GRAVITATIONAL_CONSTANT] = float(values[GRAVITATIONAL_CONSTANT])
+            self.sources[GRAVITATIONAL_CONSTANT] = source
 
     def getSources(self) -> dict:
         return self.sources
@@ -180,3 +186,6 @@ class Configuration:
 
     def getDefaultDelta(self) -> float:
         return float(self.values[DEFAULT_DELTA])
+    
+    def getGravitationalConstant(self) -> float:
+        return float(self.values[GRAVITATIONAL_CONSTANT])

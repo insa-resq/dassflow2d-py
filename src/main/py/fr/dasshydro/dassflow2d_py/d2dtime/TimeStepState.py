@@ -9,6 +9,11 @@ class Node:
         self.u = u
         self.v = v
 
+    def __iter__(self):
+        yield self.h
+        yield self.u
+        yield self.v
+
 
 class TimeStepState:
 

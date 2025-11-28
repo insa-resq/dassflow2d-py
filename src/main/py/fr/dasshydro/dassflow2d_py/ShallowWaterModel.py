@@ -166,7 +166,10 @@ class ShallowWaterModel:
         if temporal_scheme is TemporalScheme.EULER and spatial_scheme is SpatialScheme.HLLC:
 
             from dassflow2d_py.resolution.EulerHLLC import EulerHLLC
-            return EulerHLLC(configuration)
+            from dassflow2d_py.resolution.HLLCSolver import HLLCSolver
+            g = configuration.getGravitationalConstant()
+            hllc_solver = HLLCSolver(g)
+            return EulerHLLC(hllc_solver)
 
         else:
 

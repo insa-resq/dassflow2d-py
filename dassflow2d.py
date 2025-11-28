@@ -29,6 +29,27 @@ COLORS = {
 RESET_COLOR = "\033[0m"
 
 
+def pretty_print_config(configuration):
+    sources = configuration.getSources()
+    values = configuration.values
+
+    # Calculate max lengths for alignment
+    max_param_length = max(len(param) for param in sources.keys())
+    max_value_length = max(len(str(value)) for value in values.values())
+
+    for param, source in sources.items():
+        color = COLORS.get(source, "")
+        reset = RESET_COLOR
+        source_name = source.name.replace('_', ' ').title()
+        value = values[param]
+
+        print(
+            f"{param:<{max_param_length}}   "
+            f"{value:<{max_value_length}}   "
+            f"{color}{source_name}{reset}"
+        )
+
+
 def main():
     # Setup argument parser
     parser = argparse.ArgumentParser(description="Process a folder path")
@@ -48,7 +69,8 @@ def main():
         ("simulation_time", ("--simulation-time", "-st"), "Total simulation duration", None, False),
         ("delta_to_write", ("--delta-to-write", "-dtw"), "Time needed to write a snapshot of the state", None, False),
         ("is_delta_adaptative", ("--is-delta-adaptative", "-da"), "Does delta time adapt to mesh", None, False),
-        ("default_delta", ("--default-delta", "-dd"), "Default value of delta (in case of non-adaptive)", None, False)
+        ("default_delta", ("--default-delta", "-dd"), "Default value of delta (in case of non-adaptive)", None, False),
+        ("gravitational_constant", ("--gravitational-constant", "-g"), "Value of the gravitational constant", None, False)
     ]
     for arg_fields in args_fields:
         # unpack structure
@@ -68,16 +90,12 @@ def main():
         arg_namespace = arg_fields[0]
         arg_value = getattr(args, arg_namespace)
         if arg_value is not None:
+            arg_namespace = arg_namespace.replace('_', '-')
             configuration_values[arg_namespace] = arg_value
 
     configuration.updateValues(configuration_values, ConfigSource.COMMAND_ARGS)
 
-    # Print where each parameters comes from
-    max_param_length = max(len(param) for param in configuration.getSources().keys())
-    for parameter_namespace, parameter_source in configuration.getSources().items():
-        color = COLORS.get(parameter_source, "")
-        reset = RESET_COLOR
-        print(f"{parameter_namespace:<{max_param_length}} : {color}{parameter_source.name.replace('_', ' ').title()}{reset}")
+    pretty_print_config(configuration)
 
     shallow_water_model = ShallowWaterModel(configuration)
 

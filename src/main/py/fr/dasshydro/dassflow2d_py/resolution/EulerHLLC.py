@@ -1,9 +1,45 @@
 from dassflow2d_py.resolution.ResolutionMethod import ResolutionMethod
-from dassflow2d_py.input.Configuration import Configuration
+from dassflow2d_py.resolution.HLLCSolver import HLLCSolver
 
 class EulerHLLC(ResolutionMethod):
 
-    def __init__(self, configuration: Configuration):
+    def __init__(self, hllc_solver: HLLCSolver, gravitational_constant: float):
+        self.hllc_solver = hllc_solver
+        self.g = gravitational_constant
+
+    def balance_h(self, hL: float, hR: float, zL: float, zR: float) -> tuple[float, float]:
+        """
+        Well balance equations, modify hL and hR to transform them according to equation #13 in the original doc
+        'https://github.com/DassHydro/dassflow2d/blob/master/doc/doc-dassflow2d-num.pdf'
+
+        Args:
+            hL (float): water height at the left cell
+            hR (float): water height at the right cell
+            zL (float): bathymetry at the left cell
+            zR (float): bathymetry at the right cell
+
+        Returns:
+            tuple[float, float]: well balance versions of both hL and hR
+        """
+        well_balanced_hL = max(0.0, hL + zL - max(zL, zR))
+        well_balanced_hR = max(0.0, hR + zR - max(zL, zR))
+        return (well_balanced_hL, well_balanced_hR)
+
+    def sp_term(self, h: float, wbh: float) -> tuple[float, float]:
+        """
+        Compute the Sp term in the resolution equations (Equation #15 of the original doc)
+        'https://github.com/DassHydro/dassflow2d/blob/master/doc/doc-dassflow2d-num.pdf'
+
+        Args:
+            h (float): current water height (at time n)
+            wbh (float): well balanced version of the water height
+
+        Returns:
+            tuple[float, float]: Sp term (as a 2D vector)
+        """
+        return (0, (self.g/2) * (h**2 - wbh**2)) # missing * nK
+
+    def corection():
         pass
 
     def resolve(self, previous_time_step, delta, mesh, bathymetry):
