@@ -72,23 +72,27 @@ class ResolutionMethod(ABC):
             id = edge.getID()
             edge_flux[id] = edge.getLength() * flux_post_rotation + Sp
 
-        new_time_step = previous_time_step.copy()
-
+        next_time_step = {}
+        
         for cell in cells:
             
             cell_edges = cell.getEdges()
             flux_sum = (0.0, 0.0)
 
             for edge in cell_edges:
-                
                 flux_sum += edge_flux[edge.getID()]
-
             permeter = cell.getPerimeter()
 
             uncorrected_time_step = previous_time_step.getNode(cell) - (delta / permeter) * flux_sum
+            corrected_time_step = solver.correction(uncorrected_time_step, manning, delta)
 
-            # TODO : implement correction
-            next_time_step = solver.correction(uncorrected_time_step)
+            next_time_step[cell] = corrected_time_step
+
             # Data from patch manning
             # Separate with the h part - obliterated throughout
             # alpha and beta - for each cell
+
+        return next_time_step
+
+
+            

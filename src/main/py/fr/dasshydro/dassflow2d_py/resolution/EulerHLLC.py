@@ -1,4 +1,6 @@
+from math import sqrt
 from dassflow2d_py.resolution.ResolutionMethod import ResolutionMethod
+from dassflow2d_py.d2dtime.TimeStepState import Node, TimeStepState
 from dassflow2d_py.resolution.HLLCSolver import HLLCSolver
 
 class EulerHLLC(ResolutionMethod):
@@ -28,7 +30,7 @@ class EulerHLLC(ResolutionMethod):
     def sp_term(self, h: float, wbh: float) -> tuple[float, float]:
         """
         Compute the Sp term in the resolution equations (Equation #15 of the original doc)
-        'https://github.com/DassHydro/dassflow2d/blob/master/doc/doc-dassflow2d-num.pdf'
+        'https://github.com/DassHydro/dassflow2 d/blob/master/doc/doc-dassflow2d-num.pdf'
 
         Args:
             h (float): current water height (at time n)
@@ -39,8 +41,11 @@ class EulerHLLC(ResolutionMethod):
         """
         return (0, (self.g/2) * (h**2 - wbh**2)) # missing * nK
 
-    def corection():
-        pass
+    def correction(self, u, v, manning, delta ):
+
+        corrected = [u.h , u.h * u.u * (2 * u.h**(2/3) / (u.h**(2/3) + sqrt(u.h**(4/3) + 4 * delta * 9.807**manning * manning**2 * delta**2 * abs(u.u))))]
+
+        return Node(u.h, corrected[1], u.v) # u and v unchanged
 
     def resolve(self, previous_time_step, delta, mesh, bathymetry):
         """
